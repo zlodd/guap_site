@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Пункт Игр — пополнение Steam и консольных кошельков в Санкт-Петербурге</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS для адаптивной сетки, отступов и типографики -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#F6F5F2',
+            card: '#FFFFFF',
+            ink: '#1E2124',
+            muted: '#5A6169',
+            borderline: '#E3E0D8',
+            brand: '#1F5C4A',
+            brandHover: '#174739',
+            brandSoft: '#E9F1EE'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Плавная прокрутка на уровне документа и отступ для фиксированной шапки */
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 84px;
+    }
+
+    body {
+      background-color: #F6F5F2;
+      color: #1E2124;
+      overflow-x: hidden;
+    }
+
+    /* Адаптивная сетка галереи: 1 колонка на мобильном, 2 на планшете, 3 на десктопе */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .gallery-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    /* Подсветка активного пункта навигации */
+    .nav-link.active {
+      background-color: #E9F1EE;
+      color: #1F5C4A;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased bg-surface text-ink min-h-screen flex flex-col">
+
+  <!-- Фиксированное верхнее меню навигации -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-surface/95 backdrop-blur border-b border-borderline">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+      <!-- Компактный бренд-знак -->
+      <a href="#home" class="flex items-center gap-2.5 shrink-0 rounded-xl p-1 focus:outline-none focus:ring-2 focus:ring-brand">
+        <svg class="w-8 h-8 text-brand shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="32" height="32" rx="9" fill="#E9F1EE" stroke="#1F5C4A" stroke-width="1.8"/>
+          <path d="M11.5 16.5H24.5C26.4 16.5 27.8 18.2 27.4 20.1L26.7 23.3C26.3 24.9 24.4 25.6 23.1 24.6L21 22.9H15L12.9 24.6C11.6 25.6 9.7 24.9 9.3 23.3L8.6 20.1C8.2 18.2 9.6 16.5 11.5 16.5Z" stroke="#1F5C4A" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M13 19.8H15.8M14.4 18.4V21.2" stroke="#1F5C4A" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="21.4" cy="19.2" r="1" fill="#1F5C4A"/>
+          <circle cx="23.4" cy="20.6" r="1" fill="#1F5C4A"/>
+          <path d="M12.5 12.2H23.5" stroke="#1F5C4A" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <span class="font-semibold text-base sm:text-lg tracking-tight text-ink">Пункт Игр</span>
+      </a>
+
+      <!-- Навигационное меню с 4 обязательными ссылками -->
+      <nav aria-label="Основная навигация" class="flex items-center gap-1 sm:gap-2 overflow-x-auto py-1">
+        <a href="#home" class="nav-link active whitespace-nowrap px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm text-ink hover:bg-brandSoft hover:text-brand transition-colors">Главная</a>
+        <a href="#how" class="nav-link whitespace-nowrap px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm text-ink hover:bg-brandSoft hover:text-brand transition-colors">Как пополнить</a>
+        <a href="#gallery" class="nav-link whitespace-nowrap px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm text-ink hover:bg-brandSoft hover:text-brand transition-colors">Галерея</a>
+        <a href="#contacts" class="nav-link whitespace-nowrap px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm text-ink hover:bg-brandSoft hover:text-brand transition-colors">Контакты</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 pt-24 sm:pt-28">
+
+    <!-- 1. Главный экран (#home) -->
+    <section id="home" class="max-w-6xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
+      <div class="bg-card border border-borderline rounded-3xl p-6 sm:p-10 lg:p-12 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brandSoft text-brand text-xs sm:text-sm font-medium">
+            <span>Санкт-Петербург, пр. Космонавтов, 28</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-ink leading-tight">
+            Локальная точка пополнения Steam и консольных кошельков
+          </h1>
+
+          <!-- Уникальное описание условий (более 300 символов) -->
+          <p class="text-sm sm:text-base text-muted leading-relaxed">
+            «Пункт Игр» — это городская стойка игровых аксессуаров и пополнения цифровых балансов в Московском районе Санкт-Петербурга. Мы помогаем пополнить аккаунты регионов РФ и Казахстана через Систему быстрых платежей (СБП) или наличными прямо на кассе с выдачей бумажного и электронного чека. Среднее время зачисления составляет от 3 до 10 минут в рабочие часы точки (ежедневно с 11:00 до 21:00). Пароль от учетной записи не требуется: для операции нужен только публичный логин аккаунта или код подарочной карты, а при опечатке администратор поможет проверить статус заявки по номеру чека.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#how" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-brand text-white text-sm font-medium hover:bg-brandHover transition-colors">
+              Посмотреть условия и комиссии
+            </a>
+            <a href="#contacts" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-surface border border-borderline text-ink text-sm font-medium hover:border-brand hover:text-brand transition-colors">
+              Задать вопрос по платежу
+            </a>
+          </div>
+        </div>
+
+        <!-- Адаптивный SVG-логотип/иллюстрация геймпада и кошелька -->
+        <div class="lg:col-span-5">
+          <div class="bg-surface border border-borderline rounded-2xl p-6 sm:p-8 flex flex-col items-center text-center">
+            <img src="https://i.imgur.com/BxO4HPKm.jpg">
+            <p class="mt-4 text-xs sm:text-sm text-muted">
+              Без передачи паролей и сторонних авторизаций — только логин или подарочный код.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Раздел «Как пополнить» (#how) -->
+    <section id="how" class="max-w-6xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
+      <div class="mb-6 sm:mb-8">
+        <h2 class="text-xl sm:text-3xl font-bold tracking-tight text-ink">Как пополнить</h2>
+        <p class="mt-2 text-sm sm:text-base text-muted">
+          Понятный порядок действий на стойке по адресу пр. Космонавтов, 28 и прозрачная сетка комиссий.
+        </p>
+      </div>
+
+      <!-- 3 шага -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-8">
+        <article class="bg-card border border-borderline rounded-2xl p-5 sm:p-6">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-brandSoft text-brand font-semibold text-sm">1</span>
+          <h3 class="mt-4 font-semibold text-base sm:text-lg text-ink">Назовите регион и логин</h3>
+          <p class="mt-2 text-sm text-muted leading-relaxed">
+            Сообщите администратору регион аккаунта (РФ или Казахстан) и логин входа. Перед отправкой мы вместе сверяем написание на экране стойки.
+          </p>
+        </article>
+
+        <article class="bg-card border border-borderline rounded-2xl p-5 sm:p-6">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-brandSoft text-brand font-semibold text-sm">2</span>
+          <h3 class="mt-4 font-semibold text-base sm:text-lg text-ink">Оплатите по СБП или наличными</h3>
+          <p class="mt-2 text-sm text-muted leading-relaxed">
+            Итоговая сумма с учетом комиссии и курса конвертации фиксируется заранее. Доступны перевод по QR-коду СБП и оплата наличными на кассе.
+          </p>
+        </article>
+
+        <article class="bg-card border border-borderline rounded-2xl p-5 sm:p-6">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-brandSoft text-brand font-semibold text-sm">3</span>
+          <h3 class="mt-4 font-semibold text-base sm:text-lg text-ink">Получите чек и проверьте баланс</h3>
+          <p class="mt-2 text-sm text-muted leading-relaxed">
+            Выдаем чек с номером операции. Зачисление обычно занимает 3–10 минут; для консолей выдаем цифровой код активации выбранного региона.
+          </p>
+        </article>
+      </div>
+
+      <!-- Таблица комиссий -->
+      <div class="bg-card border border-borderline rounded-2xl overflow-hidden shadow-sm">
+        <div class="px-5 sm:px-6 py-4 border-b border-borderline flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+          <h3 class="font-semibold text-base text-ink">Ориентировочные комиссии точки</h3>
+          <span class="text-xs text-muted">Актуально для расчетов в рублях на кассе и по СБП</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-surface text-muted border-b border-borderline">
+                <th class="py-3.5 px-5 font-medium">Направление</th>
+                <th class="py-3.5 px-5 font-medium">Способ оплаты</th>
+                <th class="py-3.5 px-5 font-medium">Минимальная сумма</th>
+                <th class="py-3.5 px-5 font-medium">Комиссия</th>
+                <th class="py-3.5 px-5 font-medium">Срок</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-borderline text-ink">
+              <tr>
+                <td class="py-3.5 px-5 font-medium">Баланс РФ (по логину)</td>
+                <td class="py-3.5 px-5 text-muted">СБП / Наличные</td>
+                <td class="py-3.5 px-5">200 ₽</td>
+                <td class="py-3.5 px-5 text-brand font-semibold">8%</td>
+                <td class="py-3.5 px-5 text-muted">3–10 мин</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-5 font-medium">Баланс Казахстан (KZT)</td>
+                <td class="py-3.5 px-5 text-muted">СБП / Наличные</td>
+                <td class="py-3.5 px-5">300 ₽</td>
+                <td class="py-3.5 px-5 text-brand font-semibold">9%</td>
+                <td class="py-3.5 px-5 text-muted">5–12 мин</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-5 font-medium">Консольные карты (код)</td>
+                <td class="py-3.5 px-5 text-muted">Наличные на кассе</td>
+                <td class="py-3.5 px-5">500 ₽</td>
+                <td class="py-3.5 px-5 text-brand font-semibold">7%</td>
+                <td class="py-3.5 px-5 text-muted">Сразу</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-5 font-medium">Крупное пополнение от 5 000 ₽</td>
+                <td class="py-3.5 px-5 text-muted">СБП / Наличные</td>
+                <td class="py-3.5 px-5">5 000 ₽</td>
+                <td class="py-3.5 px-5 text-brand font-semibold">6%</td>
+                <td class="py-3.5 px-5 text-muted">До 15 мин</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Галерея (#gallery) с CSS Grid (3 / 2 / 1 колонка) -->
+    <section id="gallery" class="max-w-6xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
+      <div class="mb-6 sm:mb-8">
+        <h2 class="text-xl sm:text-3xl font-bold tracking-tight text-ink">Галерея точки</h2>
+        <p class="mt-2 text-sm sm:text-base text-muted">
+          Адаптивные макеты-заглушки готовы к замене на собственные фотографии рабочего места и стойки выдачи.
+        </p>
+      </div>
+
+      <div class="gallery-grid">
+        <!-- Карточка 1 -->
+        <figure class="bg-card border border-borderline rounded-2xl p-4 flex flex-col">
+          <div class="rounded-xl overflow-hidden bg-surface border border-borderline">
+            <svg class="w-full h-auto block" viewBox="0 0 360 220" fill="none" role="img" aria-label="Заглушка для фото рабочего места администратора">
+              <rect width="360" height="220" fill="#F6F5F2"/>
+              <rect x="64" y="42" width="232" height="122" rx="12" fill="#FFFFFF" stroke="#1F5C4A" stroke-width="2"/>
+              <rect x="82" y="60" width="110" height="12" rx="6" fill="#E9F1EE"/>
+              <rect x="82" y="84" width="196" height="8" rx="4" fill="#E3E0D8"/>
+              <rect x="82" y="102" width="150" height="8" rx="4" fill="#E3E0D8"/>
+              <rect x="82" y="124" width="84" height="24" rx="8" fill="#1F5C4A"/>
+              <path d="M148 164H212L222 184H138L148 164Z" fill="#E9F1EE" stroke="#1F5C4A" stroke-width="2"/>
+            </svg>
+          </div>
+          <figcaption class="mt-3.5 space-y-1">
+            <p class="font-semibold text-sm text-ink">Рабочее место проверки заявок</p>
+            <p class="text-xs text-muted">Фото-заглушка 1: замените на собственное фото монитора и стола (без личного логина).</p>
+          </figcaption>
+        </figure>
+
+        <!-- Карточка 2 -->
+        <figure class="bg-card border border-borderline rounded-2xl p-4 flex flex-col">
+          <div class="rounded-xl overflow-hidden bg-surface border border-borderline">
+            <svg class="w-full h-auto block" viewBox="0 0 360 220" fill="none" role="img" aria-label="Заглушка для фото стойки оплаты по СБП">
+              <rect width="360" height="220" fill="#F6F5F2"/>
+              <rect x="116" y="30" width="128" height="160" rx="16" fill="#FFFFFF" stroke="#1F5C4A" stroke-width="2"/>
+              <rect x="140" y="54" width="80" height="80" rx="10" fill="#E9F1EE" stroke="#1F5C4A" stroke-width="1.8"/>
+              <rect x="152" y="66" width="22" height="22" rx="4" fill="#1F5C4A"/>
+              <rect x="186" y="66" width="22" height="22" rx="4" fill="#1F5C4A"/>
+              <rect x="152" y="100" width="22" height="22" rx="4" fill="#1F5C4A"/>
+              <rect x="186" y="100" width="22" height="22" rx="4" stroke="#1F5C4A" stroke-width="2"/>
+              <rect x="144" y="150" width="72" height="10" rx="5" fill="#E3E0D8"/>
+            </svg>
+          </div>
+          <figcaption class="mt-3.5 space-y-1">
+            <p class="font-semibold text-sm text-ink">Табличка СБП на кассе</p>
+            <p class="text-xs text-muted">Фото-заглушка 2: замените на снимок кассовой стойки на пр. Космонавтов, 28.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Карточка 3 -->
+        <figure class="bg-card border border-borderline rounded-2xl p-4 flex flex-col">
+          <div class="rounded-xl overflow-hidden bg-surface border border-borderline">
+            <svg class="w-full h-auto block" viewBox="0 0 360 220" fill="none" role="img" aria-label="Заглушка для фото подарочных карт консоли">
+              <rect width="360" height="220" fill="#F6F5F2"/>
+              <rect x="68" y="56" width="170" height="106" rx="14" transform="rotate(-6 68 56)" fill="#E9F1EE" stroke="#1F5C4A" stroke-width="2"/>
+              <rect x="114" y="62" width="176" height="108" rx="14" fill="#FFFFFF" stroke="#1F5C4A" stroke-width="2"/>
+              <rect x="134" y="84" width="66" height="12" rx="6" fill="#1F5C4A"/>
+              <rect x="134" y="110" width="124" height="8" rx="4" fill="#E3E0D8"/>
+              <rect x="134" y="128" width="90" height="8" rx="4" fill="#E3E0D8"/>
+            </svg>
+          </div>
+          <figcaption class="mt-3.5 space-y-1">
+            <p class="font-semibold text-sm text-ink">Конверты с кодами для консолей</p>
+            <p class="text-xs text-muted">Фото-заглушка 3: замените на фото печатных вкладышей и подарочных конвертов.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Карточка 4 -->
+        <figure class="bg-card border border-borderline rounded-2xl p-4 flex flex-col">
+          <div class="rounded-xl overflow-hidden bg-surface border border-borderline">
+            <svg class="w-full h-auto block" viewBox="0 0 360 220" fill="none" role="img" aria-label="Заглушка для фото полки с аксессуарами">
+              <rect width="360" height="220" fill="#F6F5F2"/>
+              <line x1="56" y1="154" x2="304" y2="154" stroke="#1F5C4A" stroke-width="3" stroke-linecap="round"/>
+              <rect x="74" y="96" width="64" height="58" rx="10" fill="#FFFFFF" stroke="#1F5C4A" stroke-width="2"/>
+              <circle cx="106" cy="125" r="14" fill="#E9F1EE" stroke="#1F5C4A" stroke-width="1.8"/>
+              <rect x="154" y="76" width="52" height="78" rx="10" fill="#E9F1EE" stroke="#1F5C4A" stroke-width="2"/>
+              <rect x="222" y="106" width="66" height="48" rx="10" fill="#FFFFFF" stroke="#1F5C4A" stroke-width="2"/>
+            </svg>
+          </div>
+          <figcaption class="mt-3.5 space-y-1">
+            <p class="font-semibold text-sm text-ink">Витрина кабелей и гарнитур</p>
+            <p class="text-xs text-muted">Фото-заглушка 4: замените на собственное фото аксессуаров рядом со стойкой.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 4. Форма обратной связи (#contacts) -->
+    <section id="contacts" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+        <div class="lg:col-span-5 space-y-4">
+          <h2 class="text-xl sm:text-3xl font-bold tracking-tight text-ink">Контакты и обратная связь</h2>
+          <p class="text-sm sm:text-base text-muted leading-relaxed">
+            Уточните наличие номиналов карт, курс для региона Казахстан или статус чека. Пароль от аккаунта в сообщении указывать не нужно.
+          </p>
+          <div class="bg-card border border-borderline rounded-2xl p-5 space-y-3 text-sm">
+            <div>
+              <span class="block text-xs text-muted">Адрес точки</span>
+              <span class="font-medium text-ink">Санкт-Петербург, пр. Космонавтов, 28</span>
+            </div>
+            <div>
+              <span class="block text-xs text-muted">Режим работы</span>
+              <span class="font-medium text-ink">Ежедневно, 11:00–21:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <form id="contactForm" novalidate class="bg-card border border-borderline rounded-2xl p-5 sm:p-7 shadow-sm space-y-4">
+            <div>
+              <label for="userName" class="block text-sm font-medium text-ink mb-1.5">Имя</label>
+              <input
+                id="userName"
+                name="name"
+                type="text"
+                required
+                placeholder="Например, Алексей"
+                class="w-full px-4 py-3 rounded-xl bg-surface border border-borderline text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+              >
+            </div>
+
+            <div>
+              <label for="userEmail" class="block text-sm font-medium text-ink mb-1.5">Email</label>
+              <input
+                id="userEmail"
+                name="email"
+                type="email"
+                required
+                placeholder="name@example.ru"
+                class="w-full px-4 py-3 rounded-xl bg-surface border border-borderline text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+              >
+            </div>
+
+            <div>
+              <label for="userMessage" class="block text-sm font-medium text-ink mb-1.5">Сообщение</label>
+              <textarea
+                id="userMessage"
+                name="message"
+                rows="4"
+                required
+                placeholder="Укажите регион аккаунта, примерную сумму или вопрос по чеку"
+                class="w-full px-4 py-3 rounded-xl bg-surface border border-borderline text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 resize-y"
+              ></textarea>
+            </div>
+
+            <div class="pt-1 flex flex-col sm:flex-row sm:items-center gap-3">
+              <button
+                type="submit"
+                class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-brand text-white text-sm font-medium hover:bg-brandHover transition-colors cursor-pointer"
+              >
+                Отправить сообщение
+              </button>
+              <span class="text-xs text-muted">Ответ приходит на указанный email в рабочее время.</span>
+            </div>
+
+            <!-- Блок статуса отправки без перезагрузки страницы -->
+            <div id="formStatus" role="status" aria-live="polite" class="hidden rounded-xl px-4 py-3 text-sm font-medium"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 5. Подвал сайта (<footer>) -->
+  <footer class="bg-card border-t border-borderline">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="space-y-1.5">
+        <p class="text-sm font-semibold text-ink">© 2026 Пункт Игр</p>
+        <p class="text-xs text-muted">Санкт-Петербург, пр. Космонавтов, 28</p>
+      </div>
+
+      <!-- Кликабельные телефон и почта -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 text-sm">
+        <a href="tel:+78125550148" class="text-ink hover:text-brand font-medium transition-colors">
+          +7 (812) 555-01-48
+        </a>
+        <a href="mailto:support@punkt-igr.ru" class="text-ink hover:text-brand font-medium transition-colors">
+          support@punkt-igr.ru
+        </a>
+      </div>
+
+      <!-- 2 иконки соцсетей со ссылками (Telegram и VK) -->
+      <div class="flex items-center gap-2.5">
+        <a
+          href="https://t.me/punkt_igr_spb"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Telegram Пункт Игр"
+          class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-surface border border-borderline text-ink hover:border-brand hover:text-brand transition-colors text-xs font-medium"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M21 4L3.5 11.2C2.8 11.5 2.8 12.5 3.6 12.8L8.4 14.3L17.8 8.2L10.6 15.1L10.3 19.3C10.3 20 11.1 20.3 11.6 19.8L14.3 17.2L18.6 20.4C19.2 20.8 20.1 20.5 20.3 19.7L22.5 5.2C22.7 4.3 21.8 3.7 21 4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          </svg>
+          <span>Telegram</span>
+        </a>
+
+        <a
+          href="https://vk.com/punkt_igr_spb"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="ВКонтакте Пункт Игр"
+          class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-surface border border-borderline text-ink hover:border-brand hover:text-brand transition-colors text-xs font-medium"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="4" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M6.8 9.6C7.1 12.6 8.8 14.4 11.7 14.6V9.6M11.7 12.2C13 12.1 14.2 11.1 14.7 9.6M11.7 12.2C13.2 12.3 14.3 13.2 15 14.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>VK</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const navLinks = Array.from(document.querySelectorAll('nav a[href^="#"]'));
+      const sections = navLinks
+        .map((link) => document.querySelector(link.getAttribute('href')))
+        .filter(Boolean);
+
+      // Плавная прокрутка по клику на пункты меню с учетом высоты фиксированной шапки
+      navLinks.forEach((link) => {
+        link.addEventListener('click', (event) => {
+          const targetId = link.getAttribute('href');
+          const targetEl = document.querySelector(targetId);
+          if (!targetEl) return;
+
+          event.preventDefault();
+          const header = document.querySelector('header');
+          const offset = header ? header.offsetHeight + 12 : 76;
+          const top = targetEl.getBoundingClientRect().top + window.scrollY - offset;
+
+          window.scrollTo({
+            top: Math.max(0, top),
+            behavior: 'smooth'
+          });
+
+          navLinks.forEach((item) => item.classList.remove('active'));
+          link.classList.add('active');
+        });
+      });
+
+      // Подсветка активного раздела при прокрутке
+      const updateActiveNav = () => {
+        const scrollPos = window.scrollY + 120;
+        let currentId = sections[0] ? sections[0].id : 'home';
+
+        sections.forEach((section) => {
+          if (section.offsetTop <= scrollPos) {
+            currentId = section.id;
+          }
+        });
+
+        navLinks.forEach((link) => {
+          const isMatch = link.getAttribute('href') === '#' + currentId;
+          link.classList.toggle('active', isMatch);
+        });
+      };
+
+      window.addEventListener('scroll', updateActiveNav, { passive: true });
+
+      // Обработка формы обратной связи и явная проверка символа "@" в email
+      const form = document.getElementById('contactForm');
+      const nameInput = document.getElementById('userName');
+      const emailInput = document.getElementById('userEmail');
+      const messageInput = document.getElementById('userMessage');
+      const statusBox = document.getElementById('formStatus');
+
+      const showStatus = (text, isError) => {
+        statusBox.textContent = text;
+        statusBox.className = isError
+          ? 'rounded-xl px-4 py-3 text-sm font-medium bg-[#FDECEC] text-[#8F2424] border border-[#F5C7C7]'
+          : 'rounded-xl px-4 py-3 text-sm font-medium bg-brandSoft text-brand border border-[#C6DDD4]';
+      };
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        const message = messageInput.value.trim();
+
+        if (!name) {
+          showStatus('Пожалуйста, укажите имя.', true);
+          nameInput.focus();
+          return;
+        }
+
+        if (!email.includes('@')) {
+          showStatus('Проверьте поле Email: адрес должен содержать символ @.', true);
+          emailInput.focus();
+          return;
+        }
+
+        if (!message) {
+          showStatus('Пожалуйста, напишите текст сообщения.', true);
+          messageInput.focus();
+          return;
+        }
+
+        showStatus(
+          'Спасибо, ' + name + '! Обращение принято (демо-режим без отправки на сервер). Ответ придет на ' + email + '.',
+          false
+        );
+        form.reset();
+      });
+    })();
+  </script>
+</body>
+</html>
